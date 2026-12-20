@@ -1,0 +1,25 @@
+{
+  "name": "sitedoctor",
+  "version": "0.1.0",
+  "description": "A local-first website quality auditor",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node --test test/browser.spec.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "axe-core": "4.14.1",
+    "chrome-launcher": "1.2.3",
+    "ipaddr.js": "2.5.0",
+    "lighthouse": "13.9.0",
+    "playwright": "1.66.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
