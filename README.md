@@ -103,7 +103,7 @@ Node HTTP API + browser-based frontend, SQLite, persistent FIFO queue and one ch
 ![Comparison](docs/screenshots/compare_dark)
 
 ### Mobile View
-![Mobile View](docs/screenshots/mobile)
+![Mobile View](docs/screenshots/mobile.png)
 
 
 ## Scope
