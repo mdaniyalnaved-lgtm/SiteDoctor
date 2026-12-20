@@ -82,6 +82,30 @@ This Compose configuration uses Linux host networking. On Windows/macOS use nati
 
 Node HTTP API + browser-based frontend, SQLite, persistent FIFO queue and one child-process worker at a time. See [ARCHITECTURE.md](ARCHITECTURE.md) for the diagram and decisions.
 
+
+## A few screenshots 
+
+## Screenshots
+
+### Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
+
+### New Audit
+![New Audit](docs/screenshots/new-audit.png)
+
+### Audit Results
+![Audit Results](docs/screenshots/audit-results.png)
+
+### Audit History
+![Audit History](docs/screenshots/audit-history.png)
+
+### Comparison — Dark Mode
+![Comparison](docs/screenshots/compare_dark.png)
+
+### Mobile View
+![Mobile View](docs/screenshots/mobile.png)
+
+
 ## Scope
 
 One page, up to 20 unique HTTP(S) links, bounded concurrency and audit deadline. No authentication or public service. No recursive crawl, field performance data or AI-generated guesses. Accessibility automation cannot replace manual testing. The app does not verify ownership; the local operator is responsible for authorization. See [ROADMAP.md](ROADMAP.md).
