@@ -97,7 +97,7 @@ Node HTTP API + browser-based frontend, SQLite, persistent FIFO queue and one ch
 ![Audit Results](docs/screenshots/audit-results.png)
 
 ### Audit History
-![Audit History](docs/screenshots/audit-history.png)
+![Audit History](docs/screenshots/audit-history)
 
 ### Comparison — Dark Mode
 ![Comparison](docs/screenshots/compare_dark.png)
