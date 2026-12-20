@@ -88,7 +88,7 @@ Node HTTP API + browser-based frontend, SQLite, persistent FIFO queue and one ch
 ## Screenshots
 
 ### Dashboard
-![Dashboard](docs/screenshots/dashboard)
+![Dashboard](docs/screenshots/overview)
 
 ### New Audit
 ![New Audit](docs/screenshots/new-audit)
