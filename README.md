@@ -88,22 +88,22 @@ Node HTTP API + browser-based frontend, SQLite, persistent FIFO queue and one ch
 ## Screenshots
 
 ### Dashboard
-![Dashboard](docs/screenshots/dashboard.png)
+![Dashboard](docs/screenshots/dashboard)
 
 ### New Audit
-![New Audit](docs/screenshots/new-audit.png)
+![New Audit](docs/screenshots/new-audit)
 
 ### Audit Results
-![Audit Results](docs/screenshots/audit-results.png)
+![Audit Results](docs/screenshots/audit-results)
 
 ### Audit History
 ![Audit History](docs/screenshots/audit-history)
 
 ### Comparison — Dark Mode
-![Comparison](docs/screenshots/compare_dark.png)
+![Comparison](docs/screenshots/compare_dark)
 
 ### Mobile View
-![Mobile View](docs/screenshots/mobile.png)
+![Mobile View](docs/screenshots/mobile)
 
 
 ## Scope
