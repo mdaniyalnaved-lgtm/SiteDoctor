@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {start} from '../src/server.mjs';
+import {executable} from '../src/browser.mjs';
+import {mkdir,writeFile} from 'node:fs/promises';
+test('Browser: audit sample, inspect real report, capture dashboard and export PDF/CSV/JSON', {timeout:180000},async t=>{
+ const app=await start({port:0,dbPath:':memory:'});
+ t.after(()=>app.close());
+ const browser=await chromium.launch({headless:true,executablePath:await executable(),chromiumSandbox:process.env.NO_CHROME_SANDBOX!=='1'});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ const base='http://127.0.0.1:'+app.port;
+ await page.goto(base);
+ await page.getByRole('heading',{name:'Overview'}).waitFor();
+ await mkdir('docs/screenshots',{recursive:true});
+ await page.screenshot({path:'docs/screenshots/overview.png',fullPage:true});
+ await page.getByRole('button',{name:'Run sample audit'}).click();
+ await page.getByRole('heading',{name:'Audit results'}).waitFor({timeout:150000});
+ const id=page.url().split('/').at(-1);
+ const job=await (await fetch(base+'/api/audits/'+id)).json();
+ assert.equal(job.status,'completed',JSON.stringify(job.report.sections));
+ assert.equal(job.report.screenshots.length,3);
+ assert.equal(typeof job.report.scores.performance,'number');
+ assert(job.report.issues.some(i=>i.id==='alt'));
+ assert(job.report.issues.some(i=>i.id==='color-contrast'));
+ assert(job.report.issues.some(i=>i.id==='overflow-Mobile'));
+ assert(job.report.links.some(l=>l.status===404));
+ assert(job.report.links.some(l=>l.state==='unverified'));
+ await page.screenshot({path:'docs/screenshots/report.png',fullPage:false});
+ await page.getByLabel('Severity filter').selectOption('high');
+ assert(await page.locator('#issues details').count()>0);
+ assert.equal(await page.locator('#issues .status.medium').count(),0);
+ const pdf=await fetch(base+'/api/audits/'+id+'/pdf');
+ assert.equal(pdf.status,200,await pdf.clone().text().then(s=>s.slice(0,150)));
+ const bytes=Buffer.from(await pdf.arrayBuffer());assert.equal(bytes.subarray(0,4).toString(),'%PDF');
+ await writeFile('examples/sample-report.pdf',bytes);
+ const csv=await fetch(base+'/api/audits/'+id+'/csv');assert((await csv.text()).includes('broken-link'));
+ const json=await fetch(base+'/api/audits/'+id+'/json');assert.equal((await json.json()).scores.seo,job.report.scores.seo);
+ await writeFile('examples/sample-report.json',JSON.stringify(job.report,null,2));
+ await page.getByRole('link',{name:'Audit history'}).click();await page.getByRole('heading',{name:'Audit history'}).waitFor();
+ await page.getByRole('button',{name:/Switch theme/}).click();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+ await page.setViewportSize({width:390,height:844});await page.screenshot({path:'docs/screenshots/mobile.png',fullPage:true});
+ await page.setViewportSize({width:1440,height:1000});
+ await page.getByRole('link',{name:'New audit'}).first().click();
+ await page.getByRole('button',{name:'Run sample audit'}).click();
+ await page.getByRole('heading',{name:'Audit results'}).waitFor({timeout:150000});
+ const later=page.url().split('/').at(-1);
+ await page.getByRole('link',{name:'Compare'}).click();
+ await page.getByLabel('Earlier audit').selectOption(id);
+ await page.getByLabel('Later audit').selectOption(later);
+ await page.getByRole('button',{name:'Compare',exact:true}).click();
+ await page.getByRole('columnheader',{name:'Change'}).waitFor();
+ await page.screenshot({path:'docs/screenshots/compare.png'});
+ await page.getByRole('link',{name:'New audit'}).first().click();
+ await page.getByRole('button',{name:'Run sample audit'}).click();
+ await page.getByRole('button',{name:'Cancel audit'}).click();
+ await page.getByRole('heading',{name:'No report available'}).waitFor();
+ const cancelled=await (await fetch(base+'/api/audits/'+page.url().split('/').at(-1))).json();
+ assert.equal(cancelled.status,'cancelled');
+ console.log('Fixture audit duration: '+job.report.durationMs+' ms; detected '+job.report.issues.length+' findings; '+job.report.screenshots.length+' screenshots.');
+});
+
+
+test('Browser: normal mode accepts a bare hostname without shell configuration', {timeout:30000},async t=>{
+ // Exercise local UI and submission with simulated public DNS, never a live target.
+ const saved=process.env.NO_CHROME_SANDBOX,fixture=process.env.FIXTURE_ONLY;
+ delete process.env.NO_CHROME_SANDBOX;delete process.env.FIXTURE_ONLY;
+ let app;
+ try{app=await start({port:0,dbPath:':memory:',worker:false,resolve:async()=>[{address:'93.184.216.34',family:4}]});}
+ finally{if(saved===undefined)delete process.env.NO_CHROME_SANDBOX;else process.env.NO_CHROME_SANDBOX=saved;if(fixture===undefined)delete process.env.FIXTURE_ONLY;else process.env.FIXTURE_ONLY=fixture;}
+ t.after(()=>app.close());
+ const browser=await chromium.launch({headless:true,executablePath:await executable(),chromiumSandbox:saved!=='1'});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:1440,height:900}});
+ const base='http://127.0.0.1:'+app.port;await page.goto(base);
+ const input=page.getByLabel('Website URL');await input.fill('example.com/path');
+ await page.getByRole('checkbox').check();
+ await page.screenshot({path:'docs/screenshots/public-url.png',fullPage:true});
+ await page.getByRole('button',{name:'Run audit',exact:true}).click();
+ await page.getByRole('heading',{name:'https://example.com/path'}).waitFor();
+ const id=page.url().split('/').at(-1);assert.equal(app.store.get(id).url,'https://example.com/path');
+ assert.equal(app.store.get(id).status,'queued');
+});

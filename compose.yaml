@@ -1,0 +1,12 @@
+services:
+  sitedoctor:
+    build: .
+    network_mode: host
+    environment:
+      NO_CHROME_SANDBOX: "1"
+      FIXTURE_ONLY: "1"
+      DB_PATH: /app/data/audits.sqlite
+    volumes:
+      - reports:/app/data
+volumes:
+  reports:
